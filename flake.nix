@@ -28,9 +28,6 @@
           stream-perf-test = pkgs.writeShellScriptBin "stream-perf-test" ''
             ${pkgs.openjdk}/bin/java -jar ${stream-perf-test-jar} "$@"
           '';
-          openWrapper = pkgs.writeShellScriptBin "open" ''
-            exec "${pkgs.xdg-utils}/bin/xdg-open" "$@" 
-          '';
           erlangPkgs = pkgs.beam.packages.erlang_27;
           /*
           # Build Erlang/OTP 28 before it becomes available in nixpkgs.
@@ -69,7 +66,7 @@
             # pkgs.kubectl
             # ... on AWS
             pkgs.awscli2
-          ] ++ (pkgs.lib.optionals pkgs.stdenv.isLinux [openWrapper pkgs.linuxPackages-libre.perf]);
+          ];
           shellHook = ''
             # This is used by perf-test. I can't tell what sets it in the first place :/
             unset SIZE
