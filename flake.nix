@@ -22,8 +22,8 @@
             ${pkgs.openjdk}/bin/java -jar ${perf-test-jar} "$@"
           '';
           stream-perf-test-jar = pkgs.fetchurl {
-            url = "https://github.com/rabbitmq/rabbitmq-stream-perf-test/releases/download/v1.5.0/stream-perf-test-1.5.0.jar";
-            sha256 = "QPlsNAPmKaziITuQ2CLYSAireIWlYw/CrsxmHx2gmj8=";
+            url = "https://github.com/rabbitmq/rabbitmq-stream-perf-test/releases/download/v1.6.0/stream-perf-test-1.6.0.jar";
+            sha256 = "sha256-mxcrB5RBuIA9jPTnESx6RuVKL6IFM2i47t4Y3ZETq2Y=";
           };
           stream-perf-test = pkgs.writeShellScriptBin "stream-perf-test" ''
             ${pkgs.openjdk}/bin/java -jar ${stream-perf-test-jar} "$@"
