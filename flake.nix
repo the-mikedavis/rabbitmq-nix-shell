@@ -15,8 +15,8 @@
         let
           pkgs = import nixpkgs { inherit system; };
           perf-test-jar = pkgs.fetchurl {
-            url = "https://github.com/rabbitmq/rabbitmq-perf-test/releases/download/v2.20.0/perf-test-2.20.0.jar";
-            sha256 = "5PIjk0B8RCU+c5a/O+pV+vAyoYvabr5F3/fr/O60UF4=";
+            url = "https://github.com/rabbitmq/rabbitmq-perf-test/releases/download/v2.24.0/perf-test-2.24.0.jar";
+            sha256 = "sha256-xwiylewujFlDUTWoEsZ6YZR17U6/hHExQvJccnCZUgA=";
           };
           perf-test = pkgs.writeShellScriptBin "perf-test" ''
             ${pkgs.openjdk}/bin/java -jar ${perf-test-jar} "$@"
