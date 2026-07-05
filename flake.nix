@@ -9,8 +9,31 @@
     let
       inherit (nixpkgs) lib;
       forEachSystem = lib.genAttrs lib.systems.flakeExposed;
+      # P (https://p-org.github.io/P/): a formal modeling and analysis language
+      # for asynchronous, event-driven (actor) systems, used to model-check the
+      # tiered storage design. It is a .NET global tool; buildDotnetGlobalTool
+      # bundles a full .NET SDK, so the wrapped `p` is self-contained (it shells
+      # out to `dotnet build` to compile the generated C#).
+      mkP = pkgs: pkgs.buildDotnetGlobalTool {
+        pname = "p";
+        nugetName = "P";
+        version = "3.1.0";
+        nugetHash = "sha256-sqIS47GvG/L9ybgImdopAdZiXRouR41HjjACiHKkvcE=";
+        meta = {
+          description = "Formal modeling and analysis language for asynchronous event-driven (actor) systems";
+          homepage = "https://p-org.github.io/P/";
+          changelog = "https://github.com/p-org/P/releases/tag/v3.1.0";
+          license = lib.licenses.mit;
+          mainProgram = "p";
+          platforms = lib.platforms.unix;
+        };
+      };
     in
     {
+      packages = forEachSystem (system: {
+        p = mkP (import nixpkgs { inherit system; });
+      });
+
       devShell = forEachSystem (system:
         let
           pkgs = import nixpkgs { inherit system; };
@@ -48,6 +71,8 @@
             erlangPkgs.elixir
             rebar3
             erlangPkgs.erlfmt
+            # P model checker for the tiered storage formal specs
+            (mkP pkgs)
             # Building OTP:
             pkgs.ncurses
             pkgs.libxml2
