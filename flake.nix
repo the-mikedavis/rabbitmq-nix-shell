@@ -63,7 +63,7 @@
           stream-perf-test = pkgs.writeShellScriptBin "stream-perf-test" ''
             ${pkgs.openjdk}/bin/java -jar ${stream-perf-test-jar} "$@"
           '';
-          erlangPkgs = pkgs.beam.packages.erlang_27;
+          erlangPkgs = pkgs.beam.packages.erlang_29;
           /*
           # Build Erlang/OTP 28 before it becomes available in nixpkgs.
           erlang_28 = pkgs.beam.beamLib.callErlang ./28.nix {
