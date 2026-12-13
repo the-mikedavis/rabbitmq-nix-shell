@@ -113,6 +113,9 @@
             unset SIZE
           '';
           MAKEFLAGS = "--jobs=16 --no-print-directory";
+          # erlang.mk guesses `$(dir elixir)/../lib`, which is wrong for the
+          # nixpkgs layout.
+          ELIXIR_LIBS = "${erlangPkgs.elixir}/lib/elixir/lib";
           # ./configure --with-ssl=$OTP_WITH_SSL_PATH --with-ssl-incl=$OTP_WITH_SSL_INCL_PATH
           OTP_WITH_SSL_PATH = lib.getOutput "out" pkgs.openssl;
           OTP_WITH_SSL_INCL_PATH = lib.getDev pkgs.openssl;
