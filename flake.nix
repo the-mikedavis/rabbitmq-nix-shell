@@ -19,6 +19,18 @@
         nugetName = "P";
         version = "3.1.0";
         nugetHash = "sha256-sqIS47GvG/L9ybgImdopAdZiXRouR41HjjACiHKkvcE=";
+        # On macOS this build aborts (SIGABRT / "Abort trap: 6") deep inside ICU:
+        # the .NET SDK ends up loading both Apple's system libicucore.A.dylib and
+        # nixpkgs' libicui18n (which is on the Nix builder's dylib search path),
+        # and the ABI mismatch makes ICU call abort() when constructing a locale.
+        # This hits both build time (`dotnet new nugetconfig` in the configureNuget
+        # hook, `dotnet tool install` in installPhase) and runtime (`p` shells out
+        # to `dotnet build` to compile its generated C#). None of these need real
+        # culture data, so run in globalization-invariant mode to bypass ICU:
+        #   - as a build-time env var, for the tool-install build below;
+        #   - via the wrapper, so `p` and the `dotnet` it spawns inherit it.
+        DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = "1";
+        makeWrapperArgs = [ "--set" "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT" "1" ];
         meta = {
           description = "Formal modeling and analysis language for asynchronous event-driven (actor) systems";
           homepage = "https://p-org.github.io/P/";
@@ -73,6 +85,10 @@
             erlangPkgs.erlfmt
             # P model checker for the tiered storage formal specs
             (mkP pkgs)
+            # P shells out to `dotnet build` to compile the C# it generates
+            # (both `p compile` and `p check`), so the SDK must be on PATH at
+            # runtime. Match the SDK the `p` tool itself was built against.
+            pkgs.dotnet-sdk
             # Building OTP:
             pkgs.ncurses
             pkgs.libxml2
